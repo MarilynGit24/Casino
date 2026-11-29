@@ -7,7 +7,7 @@ MIN_AGE = 18
 ENTRANCE_FEE = 10.00
 MANDATORY_DRINK= 5.00
 GAMBLING_TAX= 2.00
-DIVIDER_LINE = 25
+DIVIDER_LINE = 35
 CASINO_NAME = "Casino de Gouden Driehoek"
 #divider_line toegevoegd omdat we nu veel lijntjes krijgen en deze moet makkelijk aan te passen zijn qua lengte
 FIXED_COSTS = ENTRANCE_FEE + MANDATORY_DRINK + GAMBLING_TAX
