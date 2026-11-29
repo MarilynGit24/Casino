@@ -117,4 +117,5 @@ def play_roulette(balance: float):
 
     return balance
 
-play_roulette(100)
+#play_roulette(100)
+#deze gebruikt om te testen in de file
