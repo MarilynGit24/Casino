@@ -77,6 +77,6 @@ def play_fruitmachine(balance):
         print("")
         round_number += 1
 
-play_fruitmachine(100)
+#play_fruitmachine(100)
 #toegevoegd ter test
 
