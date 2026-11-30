@@ -1,10 +1,6 @@
-print("-" * 35)
-print("Casino de Gouden Driehoek -  Fruitmachine")
-print("-" * 35)
-print(f"Huidig Saldo: €{balance:.2f}")
-
 
 def ask_for_bet(balance):
+    """Vraagt de speler om een inzet"""
     while True:
         bet = float(input("Hoeveel wil je inzetten? €"))
         if bet <= 0:
@@ -16,6 +12,7 @@ def ask_for_bet(balance):
         return bet
 
 def determine_rolls(round_number):
+    """Laat de uitslag van de rollen zien"""
     if round_number % 9 == 0:
         return "kers", "citroen", "ster"
     elif round_number %9 == 1:
@@ -36,6 +33,7 @@ def determine_rolls(round_number):
         return "ster", "citroen", "citroen"
 
 def determine_payout(rol1, rol2, rol3, bet):
+    """Laat zien wat de winst is """
     if rol1 == rol2 == rol3:
         return bet * 3
     if rol1 == rol2 or rol1 == rol3 or rol2 == rol3:
@@ -43,9 +41,13 @@ def determine_payout(rol1, rol2, rol3, bet):
     return 0.0
 
 def play_fruitmachine(balance):
+    """Speel rondes op de fruitmachine"""
     round_number = 1
 
     while True:
+        print("-" * 45)
+        print("Casino de Gouden Driehoek -  Fruitmachine")
+        print("-" * 45)
         print (f"Huidig Saldo: €{balance:.2f}")
 
         ask_for_spin = input("Druk 'y' om te spelen of typ 's' om te stoppen: ").strip().lower()
@@ -57,7 +59,7 @@ def play_fruitmachine(balance):
 
         rol1, rol2, rol3 = determine_rolls(round_number)
         print("")
-        print(f"Uitkomst: {rol1} {rol2} {rol3}")
+        print(f"Uitkomst: {rol1} | {rol2} | {rol3}")
         print("")
 
         payout = determine_payout(rol1, rol2, rol3, bet)
@@ -75,6 +77,6 @@ def play_fruitmachine(balance):
         print("")
         round_number += 1
 
-#play_fruitmachine(100)
+play_fruitmachine(100)
 #toegevoegd ter test
 
