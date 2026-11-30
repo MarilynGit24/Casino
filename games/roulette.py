@@ -5,9 +5,6 @@ ODD_EVEN_STAKE = 1.5
 GREEN_STAKE = 5
 NUMBER_STAKE = 10
 
-print ("_" * 35)
-print ("Welkom bij de Roulettetafel")
-
 def show_roulette_options():
         print("Kies één van de volgende opties:")
         print ("1. Rood")
@@ -56,6 +53,9 @@ def determine_win(roulette_choice, color, odd_even, spin, chosen_number):
 
 def play_roulette(balance: float):
     while True:
+        print("-" * 45)
+        print("Casino de Gouden Driehoek -  Roulettetafel")
+        print("-" * 45)
         show_roulette_options()
         roulette_choice = int(input("Kies je gok (0 om te stoppen): "))
         #aangepast naar roulette_choice om het visueel makkelijker te maken
@@ -108,7 +108,7 @@ def play_roulette(balance: float):
         if win:
             payout = bet * multiplier #payout toegevoegd als variabele wegens de bonus, hierbij moet de multiplier goed doorrekenen
             balance += payout
-            print (f"Je wint € {payout - bet:.2f}") #.2f voor 2 decimalen #payout - stake anders is het niet de echte winst
+            print (f"Je wint € {payout - bet:.2f}") #.2f voor 2 decimalen #payout - bet anders is het niet de echte winst
         else:
             print (f"Je verliest € {bet:.2f}") #.2f voor 2 decimalen
 

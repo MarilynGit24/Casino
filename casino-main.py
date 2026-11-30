@@ -1,5 +1,8 @@
 #imports volledig bovenaan, feedback Les 2
 from datetime import date
+from games.roulette import play_roulette
+from games.fruitmachine import play_fruitmachine
+#functie nog inbouwen
 
 #constanten onder imports, feedback Les 2
 MIN_AGE = 18
@@ -7,15 +10,17 @@ MIN_AGE = 18
 ENTRANCE_FEE = 10.00
 MANDATORY_DRINK= 5.00
 GAMBLING_TAX= 2.00
-DIVIDER_LINE = 35
+DIVIDER_LINE = 45
 CASINO_NAME = "Casino de Gouden Driehoek"
 #divider_line toegevoegd omdat we nu veel lijntjes krijgen en deze moet makkelijk aan te passen zijn qua lengte
 FIXED_COSTS = ENTRANCE_FEE + MANDATORY_DRINK + GAMBLING_TAX
 
 ############################################################
 def show_main_menu():
+    """Dit geeft het hoofdmenu van het casino"""
+    print("-" * DIVIDER_LINE)
     print(f"{CASINO_NAME} - Hoofdmenu")
-    print("_" * DIVIDER_LINE)
+    print("-" * DIVIDER_LINE)
     print("1. Spellen")
     print("2. Saldo")
     print("3. Account")
@@ -23,14 +28,18 @@ def show_main_menu():
     print("")
 
 def show_games_menu():
+    """Laat het spellen-menu zien """
+    print("-" * DIVIDER_LINE)
     print(f"{CASINO_NAME} - Spellen")
     print("-" * DIVIDER_LINE)
     print("1. Fruitmachine")
     print("2. Roulette")
-    print("3. Terug naar menu")
+    print("0. Terug naar menu")
     print("")
 
 def show_account(full_name, birthdate, salutation):
+    """Hier kun je de informatie vinden van de speler"""
+    print("-" * DIVIDER_LINE)
     print(f"{CASINO_NAME} - Account")
     print("_" * DIVIDER_LINE)
     print(f"Naam: {full_name}")
@@ -39,11 +48,14 @@ def show_account(full_name, birthdate, salutation):
     print(f"Leeftijd: {calculate_age(birthdate)}")
 
 def show_balance(balance):
+    """"Laat het huidige saldo zien van de speler"""
+    print("-" * DIVIDER_LINE)
     print(f"{CASINO_NAME} - Saldo")
     print("-" * DIVIDER_LINE)
     print(f"Huidig Saldo: €{balance:.2f}")
 
 def determine_salutation(full_name, gender):
+    """Geeft een welkom aan de hand van het geslacht"""
     if gender == "man":
         return f"meneer {full_name}"
     elif gender == "vrouw":
@@ -53,6 +65,7 @@ def determine_salutation(full_name, gender):
 #Daarnaast de else eruit gehaald, deze blijkt hij ook zelf te kiezen. Return omdat hij anders geen waarde teruggeeft.
 
 def calculate_age(birthdate):
+    """"Berekening van iemands leeftijd op basis van de geboortedatum"""
     birth_day, birth_month, birth_year = birthdate.split("-")
     birth_day = int(birth_day)
     birth_month = int(birth_month)
@@ -68,6 +81,8 @@ def calculate_age(birthdate):
     return age
 
 def show_welcome_message(initial_budget, balance: float, salutation):
+    """"Toont het welkomstbericht en de kosten"""
+    print("-" * DIVIDER_LINE)
     print("Casino de Gouden Driehoek")
     print("-" * DIVIDER_LINE)
     print(f"Welkom, {salutation}")
@@ -84,6 +99,7 @@ def show_welcome_message(initial_budget, balance: float, salutation):
     print(entrance_conclusion)
 
 def check_age(birthdate):
+    """"Controle of de speler minstens 18 jaar oud is"""
     age = calculate_age(birthdate)
     if age < MIN_AGE:
         print(f"Je bent jonger dan {MIN_AGE} en mag niet spelen")
@@ -92,6 +108,7 @@ def check_age(birthdate):
         return birthdate
 
 def main():
+    """"Het starten van de casino-applicatie"""
     first_name = input("Wat is je voornaam? ").strip().title()  # Deze functies gevonden in de lesstof BONUS onder werken met tekst
     infix = input("Wat is het tussenvoegsel? (laat leeg als je er geen hebt) ").strip().lower()
     last_name = input("Wat is je achternaam? ").strip().title()
@@ -112,5 +129,33 @@ def main():
     balance = initial_budget - FIXED_COSTS
 
     show_welcome_message(initial_budget, balance, salutation)
+
+    while True:
+        show_main_menu()
+        main_choice = int(input("Kies een optie: ").strip().lower())
+        match main_choice:
+            case 0:
+                break
+            case 1:
+                show_games_menu()
+                games_choice = int(input("Kies een spel: ").strip().lower())
+                match games_choice:
+                    case 0:
+                        continue
+                    case 1:
+                        balance = play_fruitmachine(balance)
+                    case 2:
+                        balance = play_roulette(balance)
+                    case _:
+                        print("Ongeldige invoer, probeer het opnieuw.")
+            case 2:
+                show_balance(balance)
+            case 3:
+                show_account(full_name, birthdate, salutation)
+            case _:
+                print("Ongeldige invoer, probeer het opnieuw.")
+
+    print("")
+    print(f"Eindsaldo: € {balance:.2f}")
 
 main()
