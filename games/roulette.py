@@ -1,4 +1,5 @@
 import random
+from .repeat import ask_for_bet, DIVIDER_LINE, CASINO_NAME
 
 COLOR_STAKE = 2
 ODD_EVEN_STAKE = 1.5
@@ -14,19 +15,6 @@ def show_roulette_options():
         print ("5. Groen")
         print ("6. Getal")
         print ("0. Stop")
-
-def ask_for_bet(balance):
-    while True:
-        bet = float(input("Hoeveel wil je inzetten? € "))
-        if bet <=0:   #zonder inzet niet te spelen
-            print("Je inzet moet hoger zijn dan 0.")
-            continue
-        if bet > balance:
-            #bij te laag saldo moet je niet door kunnen spelen
-            print ("Je hebt niet genoeg saldo voor deze inzet")
-            continue
-        print("")
-        return bet
 
 def determine_win(roulette_choice, color, odd_even, spin, chosen_number):
     win = False
@@ -53,9 +41,9 @@ def determine_win(roulette_choice, color, odd_even, spin, chosen_number):
 
 def play_roulette(balance: float):
     while True:
-        print("-" * 45)
-        print("Casino de Gouden Driehoek -  Roulettetafel")
-        print("-" * 45)
+        print("-" * DIVIDER_LINE)
+        print(f"{CASINO_NAME} -  Roulettetafel")
+        print("-" * DIVIDER_LINE)
         show_roulette_options()
         roulette_choice = int(input("Kies je gok (0 om te stoppen): "))
         #aangepast naar roulette_choice om het visueel makkelijker te maken

@@ -1,15 +1,4 @@
-
-def ask_for_bet(balance):
-    """Vraagt de speler om een inzet"""
-    while True:
-        bet = float(input("Hoeveel wil je inzetten? €"))
-        if bet <= 0:
-            print("De inzet moet groter zijn dan €0")
-            continue
-        if bet > balance:
-            print("De inzet moet groter zijn van 0")
-            continue
-        return bet
+from .repeat import ask_for_bet, DIVIDER_LINE, CASINO_NAME
 
 def determine_rolls(round_number):
     """Laat de uitslag van de rollen zien"""
@@ -45,9 +34,9 @@ def play_fruitmachine(balance):
     round_number = 1
 
     while True:
-        print("-" * 45)
-        print("Casino de Gouden Driehoek -  Fruitmachine")
-        print("-" * 45)
+        print("-" * DIVIDER_LINE)
+        print(f"{CASINO_NAME} -  Fruitmachine")
+        print("-" * DIVIDER_LINE)
         print (f"Huidig Saldo: €{balance:.2f}")
 
         ask_for_spin = input("Druk 'y' om te spelen of typ 's' om te stoppen: ").strip().lower()

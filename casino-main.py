@@ -2,17 +2,15 @@
 from datetime import date
 from games.roulette import play_roulette
 from games.fruitmachine import play_fruitmachine
+from games.blackjack import play_blackjack
+from games.repeat import DIVIDER_LINE, CASINO_NAME
 #functie nog inbouwen
 
 #constanten onder imports, feedback Les 2
 MIN_AGE = 18
-
 ENTRANCE_FEE = 10.00
 MANDATORY_DRINK= 5.00
 GAMBLING_TAX= 2.00
-DIVIDER_LINE = 45
-CASINO_NAME = "Casino de Gouden Driehoek"
-#divider_line toegevoegd omdat we nu veel lijntjes krijgen en deze moet makkelijk aan te passen zijn qua lengte
 FIXED_COSTS = ENTRANCE_FEE + MANDATORY_DRINK + GAMBLING_TAX
 
 ############################################################
@@ -34,6 +32,7 @@ def show_games_menu():
     print("-" * DIVIDER_LINE)
     print("1. Fruitmachine")
     print("2. Roulette")
+    print("3. Blackjack")
     print("0. Terug naar menu")
     print("")
 
@@ -146,6 +145,8 @@ def main():
                         balance = play_fruitmachine(balance)
                     case 2:
                         balance = play_roulette(balance)
+                    case 3:
+                        balance = play_blackjack(balance)
                     case _:
                         print("Ongeldige invoer, probeer het opnieuw.")
             case 2:
