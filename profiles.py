@@ -1,4 +1,5 @@
 from games.repeat import DIVIDER_LINE, CASINO_NAME
+from datetime import date
 
 MIN_AGE = 18
 
@@ -20,7 +21,7 @@ def update_current_balance(balance):
 
 def register_played_game(game_name):
     """Registreer een gespeeld spel en tel dit"""
-    played_games = get_current_profile()['Gespeelde spellen']
+    played_games = get_current_profile()['gespeelde spellen']
     if game_name in played_games:
         played_games[game_name] +=1
     else:
@@ -69,11 +70,11 @@ def check_age(birthdate):
 def create_profile(full_name, birthdate, gender, balance):
     """Creatie van een profiel"""
     return {
-        "Naam": full_name,
-        "Geboortedatum": birthdate,
-        "Gender": gender,
-        "Saldo": balance,
-        "Gespeelde spellen": {},
+        "naam": full_name,
+        "geboortedatum": birthdate,
+        "gender": gender,
+        "saldo": balance,
+        "gespeelde_spellen": {},
     }
 
 def create_start_players():
@@ -95,24 +96,22 @@ def create_account(fixed_costs, full_name=None):
         if full_name in players:
             print("Dit account bestaat al. Je kunt via het menu wisselen naar dit account")
             return
-
-        while True:
-            gender = input("Wat is je geslacht? (man/vrouw/anders): ").strip().lower()
-            if gender in ("man", "vrouw", "anders"):
-                break
-            print("Ongeldige invoer, kies uit man,vrouw of anders")
-
-        birthdate = check_age(input("Wat je geboortedatum? (dd-mm-yyyy) ").strip())
-        initial_budget = float(input("Wat is je startbudget?: "))
-
         if infix:
             full_name = f"{first_name} {infix} {last_name}"
         else:
             full_name = f"{first_name} {last_name}"
 
-        #salutation = determine_salutation(full_name, gender) weet niet zeker of deze hier van toepassing is
-        balance = initial_budget - fixed_costs
-        players[full_name] = create_profile(full_name, birthdate, gender, balance)
+    while True:
+        gender = input("Wat is je geslacht? (man/vrouw/anders): ").strip().lower()
+        if gender in ("man", "vrouw", "anders"):
+            break
+        print("Ongeldige invoer, kies uit man,vrouw of anders")
+
+    birthdate = check_age(input("Wat je geboortedatum? (dd-mm-yyyy) ").strip())
+    initial_budget = float(input("Wat is je startbudget?: "))
+    #salutation = determine_salutation(full_name, gender) weet niet zeker of deze hier van toepassing is
+    balance = initial_budget - fixed_costs
+    players[full_name] = create_profile(full_name, birthdate, gender, balance)
 
 def initialize_player(fixed_costs):
     global players
@@ -131,7 +130,7 @@ def initialize_player(fixed_costs):
 
     if full_name in players:
         profile = players[current_player]
-        salutation = determine_salutation(current_player, profile["gender"])
+        salutation = determine_salutation(current_player, profile['gender'])
         balance = profile['saldo']
         print("-" * DIVIDER_LINE)
         print(f"{CASINO_NAME}")
@@ -144,7 +143,7 @@ def initialize_player(fixed_costs):
         create_account(fixed_costs, full_name)
 
         profile = players[current_player]
-        balance = profile[saldo]
+        balance = profile['saldo']
         initial_budget = balance + fixed_costs
         salutation = determine_salutation(current_player, profile['gender'])
         if balance > 0:
@@ -158,7 +157,7 @@ def initialize_player(fixed_costs):
         print(f"Welkom, {salutation}")
         print("")
         print(f"{'Startbudget:':<15}€ {initial_budget:>4.2f} ")
-        print(f"{'Vaste kosten:':<15}€ {FIXED_COSTS:>4.2f} ")
+        print(f"{'Vaste kosten:':<15}€ {fixed_costs:>4.2f} ")
         print(f"{'Saldo:':<15}€ {balance:>4.2f} ")
         # .2 Notatie gebruikt om twee decimalen achter de punt te laten zien (google is your best friend)
         print("")
@@ -188,7 +187,7 @@ def show_account():
     profile = get_current_profile()
     print("-" * DIVIDER_LINE)
     print(f"{CASINO_NAME} - Account")
-    print("_" * DIVIDER_LINE)
+    print("-" * DIVIDER_LINE)
     print(f"Naam: {current_player}")
     print(f"Saldo: € {profile['saldo']:.2f}")
     print(f"Gespeelde spellen: {profile['gespeelde_spellen']}")
@@ -197,7 +196,7 @@ def show_account():
 def remove_account():
     global current_player
 
-    player_remove = input ("Welk account wil je verwijderen?").capitalize()
+    player_remove = input ("Welk account wil je verwijderen?")
 
     if player_remove in players:
         if len(players) == 1:

@@ -4,7 +4,9 @@ from games.roulette import play_roulette
 from games.fruitmachine import play_fruitmachine
 from games.blackjack import play_blackjack
 from games.repeat import DIVIDER_LINE, CASINO_NAME
-from profiles import create_account, get_current_balance, initialize_player, register_played_game, show_account, switch_account, update_current_balance
+from profiles import (create_account, get_current_balance, initialize_player, register_played_game,
+                      show_account, switch_account, update_current_balance, show_all_players,
+                      remove_account)
 
 #constanten onder imports, feedback Les 2
 ENTRANCE_FEE = 10.00
@@ -74,15 +76,15 @@ def main():
                     case 1:
                         balance = play_fruitmachine(get_current_balance())
                         update_current_balance(balance)
-                        register_played_game("Fruitmachine")
+                        register_played_game("fruitmachine")
                     case 2:
                         balance = play_roulette(get_current_balance())
                         update_current_balance(balance)
-                        register_played_game("Roulette")
+                        register_played_game("roulette")
                     case 3:
                         balance = play_blackjack(get_current_balance())
                         update_current_balance(balance)
-                        register_played_game("Blackjack")
+                        register_played_game("blackjack")
                     case _:
                         print("Ongeldige invoer, probeer het opnieuw.")
             case 2:
