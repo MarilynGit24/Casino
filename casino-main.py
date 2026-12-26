@@ -26,7 +26,7 @@ def show_main_menu():
     print("")
 
 def show_games_menu():
-    """Laat het spellen-menu zien """
+    """Laat het spellen-menu zien"""
     print("-" * DIVIDER_LINE)
     print(f"{CASINO_NAME} - Spellen")
     print("-" * DIVIDER_LINE)
@@ -64,7 +64,7 @@ def determine_salutation(full_name, gender):
 #Daarnaast de else eruit gehaald, deze blijkt hij ook zelf te kiezen. Return omdat hij anders geen waarde teruggeeft.
 
 def calculate_age(birthdate):
-    """"Berekening van iemands leeftijd op basis van de geboortedatum"""
+    """Berekening van iemands leeftijd op basis van de geboortedatum"""
     birth_day, birth_month, birth_year = birthdate.split("-")
     birth_day = int(birth_day)
     birth_month = int(birth_month)
@@ -80,7 +80,7 @@ def calculate_age(birthdate):
     return age
 
 def show_welcome_message(initial_budget, balance: float, salutation):
-    """"Toont het welkomstbericht en de kosten"""
+    """Toont het welkomstbericht en de kosten"""
     print("-" * DIVIDER_LINE)
     print("Casino de Gouden Driehoek")
     print("-" * DIVIDER_LINE)
@@ -91,23 +91,30 @@ def show_welcome_message(initial_budget, balance: float, salutation):
     print(f"{'Saldo:':<15}€ {balance:>4.2f} ")
     # .2 Notatie gebruikt om twee decimalen achter de punt te laten zien (google is your best friend)
     print("")
-    if balance > 0:
-        entrance_conclusion = "Je hebt nog genoeg budget voor toegang tot het casino"
-    else:
-        entrance_conclusion = "Je hebt niet voldoende budget voor toegang tot het casino"
-    print(entrance_conclusion)
+    while True:
+        if balance > 0:
+            entrance_conclusion = "Je hebt nog genoeg budget voor toegang tot het casino"
+            print(entrance_conclusion)
+        elif balance == 0:
+            entrance_conclusion = "Je hebt budget voor toegang, maar geen budget om te spelen"
+            print(entrance_conclusion)
+        else:
+            entrance_conclusion = "Je hebt niet voldoende budget voor toegang tot het casino"
+            print(entrance_conclusion)
+            break
+
 
 def check_age(birthdate):
-    """"Controle of de speler minstens 18 jaar oud is"""
+    """Controle of de speler minstens 18 jaar oud is"""
     age = calculate_age(birthdate)
     if age < MIN_AGE:
         print(f"Je bent jonger dan {MIN_AGE} en mag niet spelen")
-        return exit(1)
+        exit(1)
     else:
         return birthdate
 
 def main():
-    """"Het starten van de casino-applicatie"""
+    """Het starten van de casino-applicatie"""
     first_name = input("Wat is je voornaam? ").strip().title()  # Deze functies gevonden in de lesstof BONUS onder werken met tekst
     infix = input("Wat is het tussenvoegsel? (laat leeg als je er geen hebt) ").strip().lower()
     last_name = input("Wat is je achternaam? ").strip().title()
@@ -131,13 +138,13 @@ def main():
 
     while True:
         show_main_menu()
-        main_choice = int(input("Kies een optie: ").strip().lower())
+        main_choice = int(input("Kies een optie: "))
         match main_choice:
             case 0:
                 break
             case 1:
                 show_games_menu()
-                games_choice = int(input("Kies een spel: ").strip().lower())
+                games_choice = int(input("Kies een spel: "))
                 match games_choice:
                     case 0:
                         continue

@@ -20,7 +20,7 @@ def draw_card(deck, hand):
 
 def calculate_card_value(card):
     """Waarde van een kaart berekenen"""
-    rank = card[1]
+    rank = card[1:]
     if rank in ["J", "Q", "K"]:
         return 10
     if rank == "A":

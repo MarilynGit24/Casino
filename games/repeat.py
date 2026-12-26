@@ -7,7 +7,7 @@ def ask_for_bet(balance):
         bet = float(input("Hoeveel wil je inzetten? € "))
         if bet <=0:   #zonder inzet niet te spelen
             print("Je inzet moet hoger zijn dan 0.")
-            continue
+            break
         if bet > balance:
             #bij te laag saldo moet je niet door kunnen spelen
             print ("Je hebt niet genoeg saldo voor deze inzet")
