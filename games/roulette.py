@@ -1,22 +1,33 @@
 import random
-from .repeat import ask_for_bet, DIVIDER_LINE, CASINO_NAME
+
+from games.repeat import ask_for_bet, CASINO_NAME
+
+from rich.console import Console
+from rich.table import Table
+from rich.panel import Panel
 
 COLOR_STAKE = 2
 ODD_EVEN_STAKE = 1.5
 GREEN_STAKE = 5
 NUMBER_STAKE = 10
 
-def show_roulette_options():
-        print("Kies één van de volgende opties:")
-        print ("1. Rood")
-        print ("2. Zwart")
-        print ("3. Even")
-        print ("4. Oneven")
-        print ("5. Groen")
-        print ("6. Getal")
-        print ("0. Stop")
+console = Console()
 
-def determine_win(roulette_choice, color, odd_even, spin, chosen_number):
+def show_roulette_options():
+    table = Table(expand=True)
+    table.add_column("Optie")
+    table.add_column("Spel")
+    table.add_row("1", "Rood")
+    table.add_row("2", "Zwart")
+    table.add_row("3", "Even")
+    table.add_row("4", "Oneven")
+    table.add_row("5", "Groen")
+    table.add_row("6", "Getal")
+    table.add_row("0", "Stop")
+    console.print(
+        Panel.fit(table, title=f" {CASINO_NAME} - Roulette "))
+
+def determine_win(roulette_choice: int, color, odd_even, spin, chosen_number):
     win = False
     multiplier = 0  #bonusopdracht hierbij verschillende uitkomsten voor winst
     if roulette_choice == 1 and color == "rood":
@@ -41,20 +52,18 @@ def determine_win(roulette_choice, color, odd_even, spin, chosen_number):
 
 def play_roulette(balance: float):
     while True:
-        print("-" * DIVIDER_LINE)
-        print(f"{CASINO_NAME} -  Roulettetafel")
-        print("-" * DIVIDER_LINE)
         show_roulette_options()
         roulette_choice = int(input("Kies je gok (0 om te stoppen): "))
         #aangepast naar roulette_choice om het visueel makkelijker te maken
 
         if roulette_choice == 0:
-            print("")
-            print(f"Eindsaldo: € {balance:.2f}")
-            print("Bedankt voor het spelen, we zien je graag terug bij de roulettetafel!")
+            console.print(Panel(f"Eindsaldo: [bold cyan]€ {balance:.2f}[/bold cyan]"
+                          "Bedankt voor het spelen, we zien je graag terug bij de roulettetafel!",
+                          title= f" {CASINO_NAME} - Roulettetafel "))
             break
         if roulette_choice not in (1, 2, 3, 4, 5, 6):
-            print ("Ongeldige keuze, probeer opnieuw")
+            console.print(Panel(f"[bright_red]Ongeldige keuze, probeer opnieuw[/bright_red]",
+                                title= f" {CASINO_NAME} - Roulettetafel"))
             continue
 
         # voor de bonus ingevoegd, bij zes zou namelijk wel een getal ingevoerd moeten worden
@@ -62,11 +71,11 @@ def play_roulette(balance: float):
         if roulette_choice == 6:
             chosen_number = int(input("Op welk getal wil je inzetten (0 t/m 36) "))
             if chosen_number < 0 or chosen_number > 36:
-                print("Kies een getal van 0 t/m 36")
+                console.print(Panel(f"Kies een getal van 0 t/m 36",
+                                    title= f" {CASINO_NAME} - Roulettetafel"))
                 continue
-        print("")
 
-        bet = ask_for_bet(balance)
+        bet = float(ask_for_bet(balance))
         balance -= bet
 
         spin = random.randint(0, 36)
@@ -91,17 +100,18 @@ def play_roulette(balance: float):
                 odd_even = "oneven"
         win, multiplier = determine_win(roulette_choice, color, odd_even, spin, chosen_number)
 
-        print(f"De bal valt op {color} ({spin}).")
-        print("")
+
         if win:
             payout = bet * multiplier #payout toegevoegd als variabele wegens de bonus, hierbij moet de multiplier goed doorrekenen
             balance += payout
-            print (f"Je wint € {payout - bet:.2f}") #.2f voor 2 decimalen #payout - bet anders is het niet de echte winst
+            uitkomst =  f"Je wint € [bold bright_green]{payout - bet:.2f}[/bold bright_green]" #.2f voor 2 decimalen #payout - bet anders is het niet de echte winst
         else:
-            print (f"Je verliest € {bet:.2f}") #.2f voor 2 decimalen
+            uitkomst = f"Je verliest € [bold bright_red]{bet:.2f}[/bold bright_red]" #.2f voor 2 decimalen
 
-        print(f"Nieuw Saldo: € {balance:.2f}") #.2f voor 2 decimalen
-        print ("")
+        console.print(Panel(f"De bal valt op {color} ({spin}).\n"
+                            f"{uitkomst} \n"
+                            f"Nieuw Saldo: [bold cyan]€ {balance:.2f} [/bold cyan]\n",
+                            title= "Uitkomst")) #.2f voor 2 decimalen
 
     return balance
 
