@@ -1,9 +1,12 @@
 #imports volledig bovenaan, feedback Les 2
-from datetime import date
+from rich.console import Console
+from rich.table import Table
+from rich.panel import Panel
+
 from games.roulette import play_roulette
 from games.fruitmachine import play_fruitmachine
 from games.blackjack import play_blackjack
-from games.repeat import DIVIDER_LINE, CASINO_NAME
+from games.repeat import CASINO_NAME
 from profiles import (create_account, get_current_balance, initialize_player, register_played_game,
                       show_account, switch_account, update_current_balance, show_all_players,
                       remove_account)
@@ -14,47 +17,52 @@ MANDATORY_DRINK= 5.00
 GAMBLING_TAX= 2.00
 FIXED_COSTS = ENTRANCE_FEE + MANDATORY_DRINK + GAMBLING_TAX
 
-############################################################
+console = Console()
+
+###########################################################
 def show_main_menu():
     """Dit geeft het hoofdmenu van het casino"""
-    print("-" * DIVIDER_LINE)
-    print(f"{CASINO_NAME} - Hoofdmenu")
-    print("-" * DIVIDER_LINE)
-    print("1. Spellen")
-    print("2. Saldo")
-    print("3. Account")
-    print("0. Stop")
-    print("")
+    table = Table(expand=True)
+    table.add_column("Optie")
+    table.add_column("Actie")
+    table.add_row("1", "Spellen")
+    table.add_row("2", "Saldo")
+    table.add_row("3", "Account")
+    table.add_row("0", "Stop")
+    console.print(Panel.fit(
+        table, title = f" {CASINO_NAME} - Hoofdmenu"))
 
 def show_games_menu():
     """Laat het spellen-menu zien """
-    print("-" * DIVIDER_LINE)
-    print(f"{CASINO_NAME} - Spellen")
-    print("-" * DIVIDER_LINE)
-    print("1. Fruitmachine")
-    print("2. Roulette")
-    print("3. Blackjack")
-    print("0. Terug naar menu")
-    print("")
+    table = Table(expand=True)
+    table.add_column("Optie")
+    table.add_column("Spel")
+    table.add_row("1", "Fruitmachine")
+    table.add_row("2", "Roulette")
+    table.add_row("3", "Blackjack")
+    table.add_row("0", "Terug naar menu")
+    console.print(
+        Panel.fit(table, title=f" {CASINO_NAME} - Spellen"))
 
 def show_account_menu():
     """Keuze menu voor het profiel"""
-    print("-" * DIVIDER_LINE)
-    print(f"{CASINO_NAME} - Account")
-    print("-" * DIVIDER_LINE)
-    print("1. Toon alle accounts")
-    print("2. Wissel van account")
-    print("3. Nieuw account")
-    print("4. Verwijder account")
-    print("0. Terug naar Hoofdmenu")
-    print("")
+    table = Table(expand=True)
+    table.add_column("Optie")
+    table.add_column("Actie")
+    table.add_row("1", "Toon alle accounts")
+    table.add_row("2", "Wissel van account")
+    table.add_row("3", "Nieuw account")
+    table.add_row("4", "Verwijder account")
+    table.add_row("0", "Terug naar hoofdmenu")
+    console.print(
+        Panel.fit(table, title=f" {CASINO_NAME} - Account"))
 
 def show_balance(balance):
-    """"Laat het huidige saldo zien van de speler"""
-    print("-" * DIVIDER_LINE)
-    print(f"{CASINO_NAME} - Saldo")
-    print("-" * DIVIDER_LINE)
-    print(f"Huidig Saldo: €{balance:.2f}")
+    """Laat het huidige saldo zien van de speler"""
+    console.print(
+       Panel(
+           f"Huidig Saldo: [bright_green] € {balance:.2f} [/bright_green] \n",
+           title= f" {CASINO_NAME} - Saldo"))
 
 def main():
     """"Het starten van de casino-applicatie"""
@@ -86,7 +94,7 @@ def main():
                         update_current_balance(balance)
                         register_played_game("blackjack")
                     case _:
-                        print("Ongeldige invoer, probeer het opnieuw.")
+                        console.print("[bright_red] Ongeldige invoer, probeer het opnieuw.[/bright_red]")
             case 2:
                 show_balance(get_current_balance())
             case 3:
@@ -105,11 +113,10 @@ def main():
                     case 4:
                         remove_account()
                     case _:
-                        print("Ongeldige invoer, probeer het opnieuw.")
+                        console.print("[bright_red]Ongeldige invoer, probeer het opnieuw.[/bright_red]")
             case _:
-                print("Ongeldige invoer, probeer het opnieuw.")
+                console.print("[bright_red]Ongeldige invoer, probeer het opnieuw.[/bright_red]")
 
-    print("")
-    print(f"Eindsaldo: € {get_current_balance():.2f}")
+    console.print(f"Eindsaldo: [bold cyan]€ {get_current_balance():.2f}[/bold cyan]")
 
 main()

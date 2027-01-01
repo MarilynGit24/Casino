@@ -1,10 +1,15 @@
-from games.repeat import DIVIDER_LINE, CASINO_NAME
-from datetime import date
+from games.repeat import CASINO_NAME
+from datetime import date,datetime
+
+from rich.console import Console
+from rich.table import Table
+from rich.panel import Panel
 
 MIN_AGE = 18
 
-players = dict()
-current_player = None
+players: dict[str, dict] = {}
+current_player:str = ""
+console = Console()
 
 #####Helper functies#####
 def get_current_profile():
@@ -21,7 +26,7 @@ def update_current_balance(balance):
 
 def register_played_game(game_name):
     """Registreer een gespeeld spel en tel dit"""
-    played_games = get_current_profile()['gespeelde spellen']
+    played_games = get_current_profile()['gespeelde_spellen']
     if game_name in played_games:
         played_games[game_name] +=1
     else:
@@ -42,26 +47,20 @@ def determine_salutation(full_name, gender):
 
 def calculate_age(birthdate):
     """"Berekening van iemands leeftijd op basis van de geboortedatum"""
-    birth_day, birth_month, birth_year = birthdate.split("-")
-    birth_day = int(birth_day)
-    birth_month = int(birth_month)
-    birth_year = int(birth_year)
-
+    birthday = datetime.strptime(birthdate, "%d-%m-%Y")
     today = date.today()
-    age = today.year - birth_year
-    #wou het op de dag gelijk hebben, again (google is your best friend)
-    if today.month < birth_month:
-        age = age -1
-    elif today.month == birth_month and today.day < birth_day:
-        age = age -1
-    return age
+
+    if birthday.date() > today:
+        raise ValueError("De geboortedatum ligt in de toekomst")
+
+    return today.year - birthday.year - ((today.month, today.day) < (birthday.month, birthday.day))
 
 def check_age(birthdate):
     """"Controle of de speler minstens 18 jaar oud is"""
     age = calculate_age(birthdate)
     if age < MIN_AGE:
-        print(f"Je bent jonger dan {MIN_AGE} en mag niet spelen")
-        return exit(1)
+        console.print(f"[bright_red] Je bent jonger dan {MIN_AGE} en mag niet spelen[/bright_red]")
+        exit(1)
     else:
         return birthdate
 
@@ -93,25 +92,25 @@ def create_account(fixed_costs, full_name=None):
         first_name = input("Wat is je voornaam? ").strip().title()  # Deze functies gevonden in de lesstof BONUS onder werken met tekst
         infix = input("Wat is het tussenvoegsel? (laat leeg als je er geen hebt) ").strip().lower()
         last_name = input("Wat is je achternaam? ").strip().title()
-        if full_name in players:
-            print("Dit account bestaat al. Je kunt via het menu wisselen naar dit account")
-            return
         if infix:
             full_name = f"{first_name} {infix} {last_name}"
         else:
             full_name = f"{first_name} {last_name}"
+        if full_name in players:
+            console.print("[red] Dit account bestaat al. Je kunt via het menu wisselen naar dit account [/red]")
+            return
 
     while True:
         gender = input("Wat is je geslacht? (man/vrouw/anders): ").strip().lower()
         if gender in ("man", "vrouw", "anders"):
             break
-        print("Ongeldige invoer, kies uit man,vrouw of anders")
+        console.print("[red] Ongeldige invoer, kies uit man,vrouw of anders [/red]")
 
     birthdate = check_age(input("Wat je geboortedatum? (dd-mm-yyyy) ").strip())
     initial_budget = float(input("Wat is je startbudget?: "))
-    #salutation = determine_salutation(full_name, gender) weet niet zeker of deze hier van toepassing is
     balance = initial_budget - fixed_costs
     players[full_name] = create_profile(full_name, birthdate, gender, balance)
+    current_player = full_name
 
 def initialize_player(fixed_costs):
     global players
@@ -132,13 +131,10 @@ def initialize_player(fixed_costs):
         profile = players[current_player]
         salutation = determine_salutation(current_player, profile['gender'])
         balance = profile['saldo']
-        print("-" * DIVIDER_LINE)
-        print(f"{CASINO_NAME}")
-        print("-" * DIVIDER_LINE)
-        print(f"Welkom terug, {salutation}")
-        print("")
-        print(f"{'Saldo:':<15}€ {balance:>4.2f} ")
-        print("")
+        console.print(
+            Panel(f"Welkom terug, [bold]{salutation} [/bold] \n"
+                  f"{'Saldo:':<15}€ [bold cyan] {balance} [/bold cyan]",
+                  title= f" {CASINO_NAME} "))
     else:
         create_account(fixed_costs, full_name)
 
@@ -147,21 +143,18 @@ def initialize_player(fixed_costs):
         initial_budget = balance + fixed_costs
         salutation = determine_salutation(current_player, profile['gender'])
         if balance > 0:
-            entrance_conclusion = "Je hebt nog genoeg budget voor toegang tot het casino"
+            entrance_conclusion = "[bright_green]Je hebt nog genoeg budget voor toegang tot het casino[/bright_green]"
         else:
-            entrance_conclusion = "Je hebt niet voldoende budget voor toegang tot het casino"
+            entrance_conclusion = "[bright_red]Je hebt niet voldoende budget voor toegang tot het casino[/bright_red]"
 
-        print("-" * DIVIDER_LINE)
-        print(f"{CASINO_NAME}")
-        print("-" * DIVIDER_LINE)
-        print(f"Welkom, {salutation}")
-        print("")
-        print(f"{'Startbudget:':<15}€ {initial_budget:>4.2f} ")
-        print(f"{'Vaste kosten:':<15}€ {fixed_costs:>4.2f} ")
-        print(f"{'Saldo:':<15}€ {balance:>4.2f} ")
-        # .2 Notatie gebruikt om twee decimalen achter de punt te laten zien (google is your best friend)
-        print("")
-        print(entrance_conclusion)
+        console.print(
+            Panel(
+                f"Welkom, [bold] {salutation} [/bold] \n"
+                f"{'Startbudget:':<15}€ {initial_budget:.2f} \n"
+                f"{'Vaste kosten:':<15}€ {fixed_costs:.2f} \n"
+                f"{'Saldo:':<15}€[bright_green] {balance:.2f} [/bright_green] \n"
+                f"{entrance_conclusion} \n",
+                title=f" {CASINO_NAME} "))
 
 def switch_account():
     """Wisselen van accounts"""
@@ -179,41 +172,42 @@ def switch_account():
         current_player = full_name
         return True
 
-    print("Dit account bestaat niet")
+    console.print("[bright_red] Dit account bestaat niet[/bright_red]")
     return False
 
 def show_account():
     """Hier kun je de informatie vinden van de speler"""
     profile = get_current_profile()
-    print("-" * DIVIDER_LINE)
-    print(f"{CASINO_NAME} - Account")
-    print("-" * DIVIDER_LINE)
-    print(f"Naam: {current_player}")
-    print(f"Saldo: € {profile['saldo']:.2f}")
-    print(f"Gespeelde spellen: {profile['gespeelde_spellen']}")
-    print(f"Beschikbare spelers: {list(players.keys())}")
+    console.print(Panel.fit(
+        f"Naam: {current_player} \n"
+        f"Saldo: € [bold cyan] {profile['saldo']:.2f} [/bold cyan] \n"
+        f"Gespeelde spellen: {profile['gespeelde_spellen']} \n"
+        f"Beschikbare spelers: {list(players.keys())} \n",
+        title= f"{CASINO_NAME} - Accountoverzicht"))
 
 def remove_account():
     global current_player
 
-    player_remove = input ("Welk account wil je verwijderen?")
+    player_remove = input("Welk account wil je verwijderen?")
 
     if player_remove in players:
         if len(players) == 1:
-            print("Het laatste account mag niet verwijderd worden.")
+            console.print("[bright_red] Het laatste account mag niet verwijderd worden.[/bright_red]")
             return False
         del players[player_remove]
         if current_player == player_remove:
             current_player = list(players.keys())[0]
         return True
 
-    print("Dit account bestaat niet")
+    console.print("[bright_red]Dit account bestaat niet[/bright_red]")
     return False
 
 def show_all_players():
     """Laat alle accounts zien"""
-    print("-" * DIVIDER_LINE)
-    print(f"Overzicht van alle spelers")
-    print("-" * DIVIDER_LINE)
+    table = Table(expand=True)
+    table.add_column("Optie")
+    table.add_column("Spelers")
     for full_name, profile in players.items():
-        print(f"{full_name}: Saldo € {profile['saldo']:.2f}")
+        table.add_row(f"{full_name}: Saldo [bold cyan]€ {profile['saldo']:.2f} [/bold cyan]")
+    console.print(
+        Panel.fit(table, title =f" {CASINO_NAME} - Alle Spelers"))
